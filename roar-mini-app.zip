@@ -1,0 +1,239 @@
+```zip
+roar-mini-app/
+├── public/
+│   └── tonconnect-manifest.json
+├── src/
+│   ├── App.tsx
+│   ├── client.ts
+│   ├── index.css
+│   └── main.tsx
+├── .env.example
+├── .gitignore
+├── package.json
+├── vite.config.ts
+├── vercel.json
+└── README.md
+```
+
+### File Contents
+
+#### public/tonconnect-manifest.json
+```json
+{
+  "url": "https://your-vercel-url.vercel.app",
+  "name": "ROAR Token Mining",
+  "iconUrl": "https://your-vercel-url.vercel.app/icon.png"
+}
+```
+
+#### src/App.tsx
+```tsx
+import { useState, useEffect } from 'react';
+import WebApp from '@twa-dev/sdk';
+import { TonConnect } from '@tonconnect/sdk';
+import './index.css';
+
+function App() {
+  const [user, setUser] = useState<any>(null);
+  const [wallet, setWallet] = useState<string>('');
+  const [miningStatus, setMiningStatus] = useState<string>('Not started');
+  const [roarBalance, setRoarBalance] = useState<number>(0);
+
+  // Initialize Telegram WebApp
+  useEffect(() => {
+    WebApp.ready();
+    setUser(WebApp.initDataUnsafe.user);
+  }, []);
+
+  // TON Connect for wallet integration
+  const tonConnect = new TonConnect({
+    manifestUrl: 'https://your-vercel-url.vercel.app/tonconnect-manifest.json',
+  });
+
+  const connectWallet = async () => {
+    try {
+      const walletInfo = await tonConnect.connect('tonkeeper');
+      setWallet(walletInfo.account.address);
+      setMiningStatus('Connected');
+    } catch (error) {
+      console.error('Wallet connection failed:', error);
+      setMiningStatus('Failed to connect');
+    }
+  };
+
+  const startMining = async () => {
+    setMiningStatus('Mining...');
+    // Simulate mining (replace with actual TON smart contract call)
+    setTimeout(() => {
+      setRoarBalance(roarBalance + 10); // Mock ROAR token mining
+      setMiningStatus('Mined 10 ROAR tokens!');
+    }, 3000);
+  };
+
+  return (
+    <div className="container">
+      <h1>ROAR Token Mining</h1>
+      {user ? <p>Welcome, {user.first_name}!</p> : <p>Loading user...</p>}
+      <p>Wallet: {wallet || 'Not connected'}</p>
+      <p>Mining Status: {miningStatus}</p>
+      <p>ROAR Balance: {roarBalance}</p>
+      <button onClick={connectWallet}>Connect TON Wallet</button>
+      <button onClick={startMining} disabled={!wallet}>
+        Start Mining
+      </button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+#### src/index.css
+```css
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  background-color: #f0f0f0;
+}
+
+h1 {
+  color: #333;
+}
+
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+```
+
+#### src/client.ts
+```ts
+// Empty file for TypeScript client (can be extended for API calls)
+```
+
+#### src/main.tsx
+```tsx
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App.tsx';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);
+```
+
+#### .env.example
+```env
+VITE_TELEGRAM_BOT_TOKEN=your_bot_token_from_botfather
+VITE_TON_API_KEY=your_ton_api_key
+```
+
+#### .gitignore
+```gitignore
+node_modules/
+.env
+dist/
+```
+
+#### package.json
+```json
+{
+  "name": "roar-mini-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@twa-dev/sdk": "^7.0.0",
+    "@tonconnect/sdk": "^1.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.15",
+    "@types/react-dom": "^18.2.7",
+    "@vitejs/plugin-react": "^4.0.3",
+    "typescript": "^5.0.2",
+    "vite": "^4.4.5"
+  }
+}
+```
+
+#### vite.config.ts
+```ts
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+});
+```
+
+#### vercel.json
+```json
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ]
+}
+```
+
+#### README.md
+```markdown
+# ROAR Token Mining Mini App
+
+A Telegram Mini App for mining ROAR tokens, built with React, TypeScript, and TON Connect, deployed on Vercel.
+
+## Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/your-username/roar-mini-app.git
+   cd roar-mini-app
+   ```
+2. Install dependencies:
+   ```bash
+   yarn install
+   ```
+3. Create `.env` file from `.env.example` and add your Telegram Bot Token and TON API Key.
+4. Run locally:
+   ```bash
+   yarn dev
+   ```
+
+## Deployment
+1. Push to GitHub:
+   ```bash
+   git add .
+   git commit -m "Initial commit"
+   git push origin main
+   ```
+2. Import the repository in Vercel and add environment variables.
+3. Deploy and get the production URL.
+
+## Telegram Integration
+1. Configure the bot with @BotFather.
+2. Set the Mini App URL to the Vercel production URL.
+```
